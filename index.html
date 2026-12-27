@@ -19,7 +19,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
     <div class="publicnav">
       <a href="#publicWorks">مختارات من الأعمال</a>
       <a href="https://www.instagram.com/anas.lord.1" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://www.facebook.com/share/1PZDJFGKUj/" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.facebook.com/share/155Zasass6C/" target="_blank" rel="noopener">Facebook</a>
       <button type="button" onclick="openLogin()">دخول الإدارة</button>
     </div>
   </div>
@@ -53,15 +53,15 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
 <section id="gear" class="page"><div class="card"><div class="sectionhead"><h3>تسجيل معدات التصوير</h3></div><div class="formgrid"><div class="field"><label>اسم المعدة</label><input id="gName" placeholder="Sony A7 III"></div><div class="field"><label>النوع</label><select id="gType"><option>كاميرا</option><option>عدسة</option><option>إضاءة</option><option>مايكروفون</option><option>حامل / جيمبال</option><option>ملحقات</option></select></div><div class="field"><label>الموديل / المواصفات</label><input id="gModel" placeholder="الموديل أو المواصفات"></div><div class="field"><label>ملاحظات</label><input id="gNote" placeholder="حالة المعدة أو بيانات إضافية"></div></div><button class="btn red" onclick="addGear()">حفظ المعدة</button></div><div class="sectionhead"><h3>معداتك</h3></div><div id="gearList" class="card"></div></section>
 <section id="finance" class="page"><div class="grid"><div class="stat"><label>إجمالي قيمة الاتفاقات</label><strong id="fTotal">0</strong></div><div class="stat"><label>إجمالي المدفوع</label><strong id="fPaid">0</strong></div><div class="stat"><label>المتبقي</label><strong id="fRemain">0</strong></div><div class="stat"><label>عدد المشاريع</label><strong id="fCount">0</strong></div></div><div class="card"><p class="muted" style="font-size:12px">الحسابات تُجمع تلقائيًا من بيانات المشاريع. سجّل قيمة الاتفاق والمدفوع داخل كل مشروع.</p><div id="financeRows"></div></div></section>
 <section id="notes" class="page"><div class="card"><div class="sectionhead"><h3>دفتر الملاحظات والتعلّم</h3></div><div class="field"><label>عنوان المعلومة</label><input id="nTitle" placeholder="مثال: إعدادات تصوير داخل الجيم"></div><div class="field"><label>الملاحظة</label><textarea id="nBody" placeholder="اكتب إعدادات الكاميرا أو أفكار التصوير أو خطوات المونتاج..."></textarea></div><button class="btn red" onclick="addNote()">حفظ الملاحظة</button></div><div class="sectionhead"><h3>ملاحظاتك</h3></div><div id="noteList" class="card"></div></section>
-<section id="public" class="page"><div class="hero"><div class="eyebrow">PHOTOGRAPHY · VIDEOGRAPHY · EDITING</div><h2>ANAS MEDIA</h2><p>نحوّل الأفكار إلى صور وفيديوهات تحكي قصة وتترك أثرًا. تصوير منتجات، تغطية مؤتمرات، وإدارة محتوى للعلامات التجارية.</p><div class="publicnav"><a href="#publicWorksAdmin">الأعمال</a><a href="https://www.instagram.com/anas.lord.1" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/share/1PZDJFGKUj/" target="_blank" rel="noopener">Facebook</a></div></div><div class="sectionhead" id="publicWorksAdmin"><h3>مختارات من الأعمال</h3></div><div id="publicWorksGridAdmin" class="publicgrid"></div><div class="footer">ANAS MEDIA © <span id="year"></span> · ALL RIGHTS RESERVED</div></section>
+<section id="public" class="page"><div class="hero"><div class="eyebrow">PHOTOGRAPHY · VIDEOGRAPHY · EDITING</div><h2>ANAS MEDIA</h2><p>نحوّل الأفكار إلى صور وفيديوهات تحكي قصة وتترك أثرًا. تصوير منتجات، تغطية مؤتمرات، وإدارة محتوى للعلامات التجارية.</p><div class="publicnav"><a href="#publicWorksAdmin">الأعمال</a><a href="https://www.instagram.com/anas.lord.1" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/share/155Zasass6C/" target="_blank" rel="noopener">Facebook</a></div></div><div class="sectionhead" id="publicWorksAdmin"><h3>مختارات من الأعمال</h3></div><div id="publicWorksGridAdmin" class="publicgrid"></div><div class="footer">ANAS MEDIA © <span id="year"></span> · ALL RIGHTS RESERVED</div></section>
 </main></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const DEFAULT_WORKS=[
   {id:1,title:'تصوير منتجات تجارية',type:'تصوير فوتوغرافي',url:'https://www.instagram.com/anas.lord.1',desc:'إضاءة استوديو وتفاصيل دقيقة للعلامات التجارية'},
-{id:2,title:'تغطية مؤتمرات وفعاليات',type:'فيديو',url:'https://www.facebook.com/share/155Zasass6C/',desc:'لقطات سريعة ومونتاج احترافي يوثّق الحدث'},
-{id:3,title:'ريلز جيم ولياقة بدنية',type:'إعلان تجاري',url:'https://www.instagram.com/anas.lord.1',desc:'إيقاع حركة وألوان قوية لزيادة التفاعل'}
+  {id:2,title:'تغطية مؤتمرات وفعاليات',type:'فيديو',url:'https://www.facebook.com/share/155Zasass6C/',desc:'لقطات سريعة ومونتاج احترافي يوثّق الحدث'},
+  {id:3,title:'ريلز جيم ولياقة بدنية',type:'إعلان تجاري',url:'https://www.instagram.com/anas.lord.1',desc:'إيقاع حركة وألوان قوية لزيادة التفاعل'}
 ];
 const load=(k,def=[])=>{const raw=localStorage.getItem('am_'+k);return raw?JSON.parse(raw):def};
 const save=(k,v)=>{localStorage.setItem('am_'+k,JSON.stringify(v));render()};
