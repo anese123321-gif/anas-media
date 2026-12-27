@@ -88,6 +88,7 @@ const DEFAULT_WORKS=[
   {id:1,title:'تصوير منتجات تجارية',type:'تصوير فوتوغرافي',desc:'إضاءة استوديو وتفاصيل دقيقة للعلامات التجارية',media:[]},
   {id:2,title:'تغطية مؤتمرات وفعاليات',type:'فيديو',desc:'لقطات سريعة ومونتاج احترافي يوثّق الحدث',media:[
     {kind:'image',url:'https://drive.google.com/file/d/1adytR_dnYj6Xr_-cVtGeRf-1oiQTxyWI/view?usp=drive_link'},
+    {kind:'image',url:'https://drive.google.com/file/d/135ARkla0b1UTbi1pLbljd_dcWsW5z49E/view?usp=drive_link'},
     {kind:'auto',url:'https://drive.google.com/file/d/13Psnor7mgtKnJpfdLNMKR8-tXE0M_HQg/view?usp=drive_link'}
   ]},
   {id:3,title:'ريلز جيم ولياقة بدنية',type:'إعلان تجاري',desc:'إيقاع حركة وألوان قوية لزيادة التفاعل',media:[
@@ -99,7 +100,7 @@ const DEFAULT_WORKS=[
     {kind:'auto',url:'https://drive.google.com/file/d/1Qt1qVjkkQMxJW6dwAVYO-Haa7E0jNm9U/view?usp=drive_link'}
   ]}
 ];
-const WORKS_KEY='works_v4';
+const WORKS_KEY='works_v3';
 const load=(k,def=[])=>{const raw=localStorage.getItem('am_'+k);return raw?JSON.parse(raw):def};
 const save=(k,v)=>{localStorage.setItem('am_'+k,JSON.stringify(v));render()};
 let projects=load('projects',[]),clients=load('clients',[]),works=load(WORKS_KEY,DEFAULT_WORKS),gear=load('gear',[]),notes=load('notes',[]);
@@ -158,8 +159,19 @@ function openWorkModal(id,isAdmin=false){
     const tag=(kind==='video'&&!prev)?`<video controls preload="metadata" src="${clean}"></video>`:(prev?`<iframe src="${clean}" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>`:`<img src="${clean}" alt="${esc(w.title)}" loading="lazy">`);
     const label=kind==='video'?'فيديو':(kind==='drive'?'ملف Drive':'صورة');
     const delBtn=isAdmin?`<button class="btn small" onclick="removeMediaFromWork(${w.id},${i})">حذف</button>`:'';
-    return `<div class="mediacard">${tag}<div class="mcap"><span>${label} #${i+1}</span>${delBtn}</div></div>`; }).join(''):'<div class="empty" style="grid-column:1/-1">لسه مفيش صور أو فيديوهات مضافة جوه القسم ده.</div>'; $('mediaModal').classList.remove('hidden'); } function closeModal(){document.querySelectorAll('#modalMedia video').forEach(v=>v.pause());document.querySelectorAll('#modalMedia iframe').forEach(f=>f.src=f.src);$('mediaModal').classList.add('hidden')} function mediaStats(list=[]){ if(!list.length)return 'اضغط للفتح'; let imgs=0,vids=0,drives=0; list.forEach(e=>{const k=detectKind(e);if(k==='video')vids++;else if(k==='drive')drives++;else imgs++;}); const parts=[]; if(imgs)parts.push(`${imgs} صورة`);
-  if(vids)parts.push(`${vids} فيديو`); if(drives)parts.push(`${drives} ملف Drive`);
+    return `<div class="mediacard">${tag}<div class="mcap"><span>${label} #${i+1}</span>${delBtn}</div></div>`;
+  }).join(''):'<div class="empty" style="grid-column:1/-1">لسه مفيش صور أو فيديوهات مضافة جوه القسم ده.</div>';
+  $('mediaModal').classList.remove('hidden');
+}
+function closeModal(){document.querySelectorAll('#modalMedia video').forEach(v=>v.pause());document.querySelectorAll('#modalMedia iframe').forEach(f=>f.src=f.src);$('mediaModal').classList.add('hidden')}
+function mediaStats(list=[]){
+  if(!list.length)return 'اضغط للفتح';
+  let imgs=0,vids=0,drives=0;
+  list.forEach(e=>{const k=detectKind(e);if(k==='video')vids++;else if(k==='drive')drives++;else imgs++;});
+  const parts=[];
+  if(imgs)parts.push(`${imgs} صورة`);
+  if(vids)parts.push(`${vids} فيديو`);
+  if(drives)parts.push(`${drives} ملف Drive`);
   return parts.join(' · ')||'اضغط للفتح';
 }
 function render(){
@@ -170,11 +182,17 @@ projects=load('projects',[]);clients=load('clients',[]);works=load(WORKS_KEY,DEF
 let total=projects.reduce((s,p)=>s+p.value,0),paid=projects.reduce((s,p)=>s+p.paid,0),due=total-paid;
 $('sProjects').textContent=projects.length;$('sClients').textContent=clients.length;$('sWorks').textContent=works.length;$('sDue').textContent=due.toLocaleString('en-US');
 $('fTotal').textContent=total.toLocaleString('en-US');$('fPaid').textContent=paid.toLocaleString('en-US');$('fRemain').textContent=due.toLocaleString('en-US');$('fCount').textContent=projects.length;
-$('recentProjects').innerHTML=projects.slice(0,4).map(p=>`<div class="item"><span><b>${esc(p.name)}</b><br><small class="muted">${esc(p.client)} ·${esc(p.status)}</small></span><span class="pill">${Math.max(0,p.value-p.paid).toLocaleString('en-US')} ج.م</span></div>`).join('')\vert{}\vert{}'<div class="empty">لسه مفيش مشاريع مسجلة.</div>'; $('projectRows').innerHTML=projects.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.client)}</td><td>${esc(p.date)}</td><td>${esc(p.status)}</td><td>${Math.max(0,p.value-p.paid).toLocaleString('en-US')} ج.م</td><td><button class="btn small" onclick="del('projects',${p.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد مشاريع بعد.</td></tr>';
-$('clientList').innerHTML=clients.map(c=>`<div class="item"><span><b>${esc(c.name)}</b><br><small class="muted">${esc(c.type)} · ${esc(c.phone)} ·${esc(c.note)}</small></span><button class="btn small" onclick="del('clients',${c.id})">حذف</button></div>`).join('')||'<div class="empty">أضف أول عميل ليظهر هنا.</div>';
+$('recentProjects').innerHTML=projects.slice(0,4).map(p=>`<div class="item"><span><b>${esc(p.name)}</b><br><small class="muted">${esc(p.client)} · ${esc(p.status)}</small></span><span class="pill">${Math.max(0,p.value-p.paid).toLocaleString('en-US')} ج.م</span></div>`).join('')||'<div class="empty">لسه مفيش مشاريع مسجلة.</div>';
+$('projectRows').innerHTML=projects.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.client)}</td><td>${esc(p.date)}</td><td>${esc(p.status)}</td><td>${Math.max(0,p.value-p.paid).toLocaleString('en-US')} ج.م</td><td><button class="btn small" onclick="del('projects',${p.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد مشاريع بعد.</td></tr>';
+$('clientList').innerHTML=clients.map(c=>`<div class="item"><span><b>${esc(c.name)}</b><br><small class="muted">${esc(c.type)} · ${esc(c.phone)} · ${esc(c.note)}</small></span><button class="btn small" onclick="del('clients',${c.id})">حذف</button></div>`).join('')||'<div class="empty">أضف أول عميل ليظهر هنا.</div>';
 const tiles=works.map(w=>`<div class="worktile clickable" onclick="openWorkModal(${w.id},true)"><div class="toprow"><span class="badge">${esc(w.type)}</span><span class="meta">${mediaStats(w.media)}</span></div><div><b>${esc(w.title)}</b><small>${esc(w.desc)}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap" onclick="event.stopPropagation()"><button class="btn small red" onclick="addMediaToWork(${w.id})">+ إضافة صورة/فيديو</button><button class="btn small" onclick="del('works',${w.id})">حذف</button></div></div>`).join('')||'<div class="empty">أضف أعمالك لتظهر هنا.</div>';
 $('workList').innerHTML=tiles;
 const pubHtml=works.map(w=>`<div class="worktile clickable" onclick="openWorkModal(${w.id},false)"><div class="toprow"><span class="badge">${esc(w.type)}</span><span class="meta">${mediaStats(w.media)}</span></div><div><b>${esc(w.title)}</b><small>${esc(w.desc)}</small></div></div>`).join('')||'<div class="empty">قريبًا… سيتم عرض الأعمال هنا.</div>';
 $('publicWorksGrid').innerHTML=pubHtml;$('publicWorksGridAdmin').innerHTML=pubHtml;
-$('gearList').innerHTML=gear.map(g=>`<div class="item"><span><b>${esc(g.name)}</b><br><small class="muted">${esc(g.type)} · ${esc(g.model)} ·${esc(g.note)}</small></span><button class="btn small" onclick="del('gear',${g.id})">حذف</button></div>`).join('')||'<div class="empty">سجّل الكاميرا والعدسات والمعدات هنا.</div>';
-$('noteList').innerHTML=notes.map(n=>`<div class="item"><span><b>${esc(n.title)}</b><br><small class="muted">${esc(n.body)}</small></span><button class="btn small" onclick="del('notes',${n.id})">حذف
+$('gearList').innerHTML=gear.map(g=>`<div class="item"><span><b>${esc(g.name)}</b><br><small class="muted">${esc(g.type)} · ${esc(g.model)} · ${esc(g.note)}</small></span><button class="btn small" onclick="del('gear',${g.id})">حذف</button></div>`).join('')||'<div class="empty">سجّل الكاميرا والعدسات والمعدات هنا.</div>';
+$('noteList').innerHTML=notes.map(n=>`<div class="item"><span><b>${esc(n.title)}</b><br><small class="muted">${esc(n.body)}</small></span><button class="btn small" onclick="del('notes',${n.id})">حذف</button></div>`).join('')||'<div class="empty">دفتر ملاحظاتك فاضي لسه.</div>';
+$('financeRows').innerHTML=projects.map(p=>`<div class="item"><span><b>${esc(p.name)}</b><br><small class="muted">اتفاق: ${p.value} · مدفوع: ${p.paid}</small></span><b>${Math.max(0,p.value-p.paid).toLocaleString('en-US')} ج.م</b></div>`).join('')||'<div class="empty">أضف مشاريع لتظهر حساباتها هنا.</div>';
+const y=new Date().getFullYear();$('year').textContent=y;$('yearPub').textContent=y;
+}
+render();
+</script></body></html>
