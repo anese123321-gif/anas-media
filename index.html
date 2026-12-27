@@ -60,8 +60,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
 const $=id=>document.getElementById(id);
 const DEFAULT_WORKS=[
   {id:1,title:'تصوير منتجات تجارية',type:'تصوير فوتوغرافي',url:'https://www.instagram.com/anas.lord.1',desc:'إضاءة استوديو وتفاصيل دقيقة للعلامات التجارية'},
-  {id:2,title:'تغطية مؤتمرات وفعاليات',type:'فيديو',url:'https:https://www.facebook.com/share/155Zasass6C/',desc:'لقطات سريعة ومونتاج احترافي يوثّق الحدث'},
-  {id:3,title:'ريلز جيم ولياقة بدنية',type:'إعلان تجاري',url:'https://www.instagram.com/anas.lord.1',desc:'إيقاع حركة وألوان قوية لزيادة التفاعل'}
+{id:2,title:'تغطية مؤتمرات وفعاليات',type:'فيديو',url:'https://www.facebook.com/share/155Zasass6C/',desc:'لقطات سريعة ومونتاج احترافي يوثّق الحدث'},
+{id:3,title:'ريلز جيم ولياقة بدنية',type:'إعلان تجاري',url:'https://www.instagram.com/anas.lord.1',desc:'إيقاع حركة وألوان قوية لزيادة التفاعل'}
 ];
 const load=(k,def=[])=>{const raw=localStorage.getItem('am_'+k);return raw?JSON.parse(raw):def};
 const save=(k,v)=>{localStorage.setItem('am_'+k,JSON.stringify(v));render()};
