@@ -69,7 +69,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
       <div class="field"><label>عنوان العمل</label><input id="wTitle" placeholder="مثال: تغطية مؤتمر القاهرة"></div>
       <div class="field"><label>نوع العمل</label><select id="wType"><option>تصوير فوتوغرافي</option><option>فيديو</option><option>إعلان تجاري</option><option>مونتاج</option><option>أرشيف متنوع</option></select></div>
     </div>
-    <div class="field"><label>روابط الصور وفيديوهات Drive (كل رابط في سطر أو مفصول بفاصلة)</label><textarea id="wMedia" placeholder="مثال:&#10;https://drive.google.com/file/d/FILE_ID/view?usp=sharing&#10;media/conf-1.jpg"></textarea></div>
+    <div class="field"><label>روابط الصور وفيديوهات Drive (ممكن تسبق الرابط بـ img: أو vid: لتحديد النوع يدويًا)</label><textarea id="wMedia" placeholder="مثال:&#10;img:https://drive.google.com/file/d/FILE_ID/view?usp=sharing&#10;vid:https://drive.google.com/file/d/FILE_ID2/view?usp=sharing&#10;media/conf-1.jpg"></textarea></div>
     <div class="field"><label>وصف قصير</label><input id="wDesc" placeholder="نبذة عن العمل"></div>
     <button class="btn red" onclick="addWork()">إضافة للمعرض</button>
   </div>
@@ -100,12 +100,37 @@ function logout(){$('app').classList.add('hidden');$('pass').value='';showPublic
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const names={dashboard:'نظرة عامة',portfolio:'معرض الأعمال',projects:'المشاريع',clients:'العملاء',gear:'معدات التصوير',finance:'الحسابات',notes:'ملاحظاتي',public:'الواجهة العامة'};$('pageTitle').textContent=names[p];if(p==='public')render()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function parseMedia(raw=''){return raw.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean)}
+function normalizeEntry(entry){
+  if(typeof entry==='string'){
+    const m=entry.match(/^(img|image|vid|video):\s*(.+)$/i);
+    if(m)return{kind:/^v/i.test(m[1])?'video':'image',url:m[2].trim()};
+    return{kind:'auto',url:entry.trim()};
+  }
+  return{kind:entry.kind||'auto',url:(entry.url||'').trim()};
+}
 function drivePreview(u=''){const m=u.match(/drive\.google\.com\/file\/d\/([^/]+)/i);return m?`https://drive.google.com/file/d/${m[1]}/preview`:''}
-function isVideo(u=''){return /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(u)||/^videos\//i.test(u)||!!drivePreview(u)}
+function detectKind(entry){
+  const{kind,url}=normalizeEntry(entry);
+  if(kind==='image'||kind==='video')return kind;
+  if(/\.(jpg|jpeg|png|webp|gif|avif|bmp)(\?|#|$)/i.test(url)||/^(media|images|img)\//i.test(url))return'image';
+  if(/\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(url)||/^videos?\//i.test(url))return'video';
+  if(drivePreview(url))return'drive';
+  return'image';
+}
 function addProject(){let name=$('pName').value.trim();if(!name)return alert('اكتب اسم المشروع');projects.unshift({id:Date.now(),name,client:$('pClient').value,date:$('pDate').value,status:$('pStatus').value,value:+$('pValue').value||0,paid:+$('pPaid').value||0,details:$('pDetails').value});save('projects',projects);['pName','pClient','pDate','pValue','pPaid','pDetails'].forEach(i=>$(i).value='')}
 function addClient(){let name=$('cName').value.trim();if(!name)return alert('اكتب اسم العميل');clients.unshift({id:Date.now(),name,phone:$('cPhone').value,type:$('cType').value,note:$('cNote').value});save('clients',clients);['cName','cPhone','cType','cNote'].forEach(i=>$(i).value='')}
-function addWork(){let title=$('wTitle').value.trim();if(!title)return alert('اكتب عنوان العمل');const media=parseMedia($('wMedia').value);works.unshift({id:Date.now(),title,type:$('wType').value,desc:$('wDesc').value,media});save('works',works);['wTitle','wMedia','wDesc'].forEach(i=>$(i).value='')}
-function addMediaToWork(id){const url=prompt('حط رابط Drive أو صورة (مثال: https://drive.google.com/file/d/FILE_ID/view?usp=sharing):');if(!url||!url.trim())return;const w=works.find(x=>x.id===id);if(!w)return;w.media=Array.isArray(w.media)?w.media:[];w.media.push(url.trim());save('works',works)}
+function addWork(){let title=$('wTitle').value.trim();if(!title)return alert('اكتب عنوان العمل');const media=parseMedia($('wMedia').value).map(normalizeEntry);works.unshift({id:Date.now(),title,type:$('wType').value,desc:$('wDesc').value,media});save('works',works);['wTitle','wMedia','wDesc'].forEach(i=>$(i).value='')}
+function addMediaToWork(id){
+  const kindChoice=prompt('نوع العنصر: اكتب 1 للصورة أو 2 للفيديو (أو اتركه فاضي للتلقائي):','1');
+  if(kindChoice===null)return;
+  const url=prompt('حط رابط Drive أو مسار الملف:');
+  if(!url||!url.trim())return;
+  const w=works.find(x=>x.id===id);if(!w)return;
+  w.media=Array.isArray(w.media)?w.media:[];
+  const kind=kindChoice.trim()==='2'?'video':(kindChoice.trim()==='1'?'image':'auto');
+  w.media.push({kind,url:url.trim()});
+  save('works',works);
+}
 function removeMediaFromWork(workId,idx){const w=works.find(x=>x.id===workId);if(!w||!Array.isArray(w.media))return;w.media.splice(idx,1);save('works',works);openWorkModal(workId,true)}
 function addGear(){let name=$('gName').value.trim();if(!name)return alert('اكتب اسم المعدة');gear.unshift({id:Date.now(),name,type:$('gType').value,model:$('gModel').value,note:$('gNote').value});save('gear',gear);['gName','gModel','gNote'].forEach(i=>$(i).value='')}
 function addNote(){let title=$('nTitle').value.trim();if(!title)return alert('اكتب عنوان الملاحظة');notes.unshift({id:Date.now(),title,body:$('nBody').value});save('notes',notes);$('nTitle').value=$('nBody').value=''}
@@ -115,19 +140,34 @@ function openWorkModal(id,isAdmin=false){
   const w=works.find(x=>x.id===id);if(!w)return;
   const list=Array.isArray(w.media)?w.media:[];
   $('modalType').textContent=w.type;$('modalTitle').textContent=w.title;$('modalDesc').textContent=w.desc||'';
-  $('modalMedia').innerHTML=list.length?list.map((u,i)=>{
-    const prev=drivePreview(u);
-    const clean=esc(prev||u);
-    const tag=prev?`<iframe src="${clean}" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>`:(isVideo(u)?`<video controls preload="metadata" src="${clean}"></video>`:`<img src="${clean}" alt="${esc(w.title)}" loading="lazy">`);
+  $('modalMedia').innerHTML=list.length?list.map((entry,i)=>{
+    const{url}=normalizeEntry(entry);
+    const kind=detectKind(entry);
+    const prev=drivePreview(url);
+    const clean=esc(prev||url);
+    const tag=(kind==='video'&&!prev)?`<video controls preload="metadata" src="${clean}"></video>`:(prev?`<iframe src="${clean}" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>`:`<img src="${clean}" alt="${esc(w.title)}" loading="lazy">`);
+    const label=kind==='video'?'فيديو':(kind==='drive'?'ملف Drive':'صورة');
     const delBtn=isAdmin?`<button class="btn small" onclick="removeMediaFromWork(${w.id},${i})">حذف</button>`:'';
-    return `<div class="mediacard">${tag}<div class="mcap"><span>${isVideo(u)?'فيديو':'صورة'} #${i+1}</span>${delBtn}</div></div>`;
+    return `<div class="mediacard">${tag}<div class="mcap"><span>${label} #${i+1}</span>${delBtn}</div></div>`;
   }).join(''):'<div class="empty" style="grid-column:1/-1">لسه مفيش صور أو فيديوهات مضافة جوه القسم ده.</div>';
   $('mediaModal').classList.remove('hidden');
 }
 function closeModal(){document.querySelectorAll('#modalMedia video').forEach(v=>v.pause());document.querySelectorAll('#modalMedia iframe').forEach(f=>f.src=f.src);$('mediaModal').classList.add('hidden')}
-function mediaStats(list=[]){const vids=list.filter(isVideo).length;const imgs=list.length-vids;if(!list.length)return 'اضغط للفتح';return `${imgs} صور · ${vids} فيديو`}
+function mediaStats(list=[]){
+  if(!list.length)return 'اضغط للفتح';
+  let imgs=0,vids=0,drives=0;
+  list.forEach(e=>{const k=detectKind(e);if(k==='video')vids++;else if(k==='drive')drives++;else imgs++;});
+  const parts=[];
+  if(imgs)parts.push(`${imgs} صورة`);
+  if(vids)parts.push(`${vids} فيديو`);
+  if(drives)parts.push(`${drives} Drive`);
+  return parts.join(' · ')||'اضغط للفتح';
+}
 function render(){
-projects=load('projects',[]);clients=load('clients',[]);works=load('works',DEFAULT_WORKS).map(w=>({...w,media:Array.isArray(w.media)?w.media:(w.url?[w.url]:[])}));gear=load('gear',[]);notes=load('notes',[]);
+projects=load('projects',[]);clients=load('clients',[]);works=load('works',DEFAULT_WORKS).map(w=>{
+  const raw=Array.isArray(w.media)?w.media:(w.url?[w.url]:[]);
+  return{...w,media:raw.map(normalizeEntry)};
+});gear=load('gear',[]);notes=load('notes',[]);
 let total=projects.reduce((s,p)=>s+p.value,0),paid=projects.reduce((s,p)=>s+p.paid,0),due=total-paid;
 $('sProjects').textContent=projects.length;$('sClients').textContent=clients.length;$('sWorks').textContent=works.length;$('sDue').textContent=due.toLocaleString('en-US');
 $('fTotal').textContent=total.toLocaleString('en-US');$('fPaid').textContent=paid.toLocaleString('en-US');$('fRemain').textContent=due.toLocaleString('en-US');$('fCount').textContent=projects.length;
