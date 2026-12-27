@@ -67,7 +67,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:g
     <div class="sectionhead"><h3>إضافة عمل / ألبوم جديد للمعرض</h3></div>
     <div class="formgrid">
       <div class="field"><label>عنوان العمل</label><input id="wTitle" placeholder="مثال: تغطية مؤتمر القاهرة"></div>
-      <div class="field"><label>نوع العمل</label><select id="wType"><option>تصوير فوتوغرافي</option><option>فيديو</option><option>إعلان تجاري</option><option>مونتاج</option></select></div>
+      <div class="field"><label>نوع العمل</label><select id="wType"><option>تصوير فوتوغرافي</option><option>فيديو</option><option>إعلان تجاري</option><option>مونتاج</option><option>أرشيف متنوع</option></select></div>
     </div>
     <div class="field"><label>روابط الصور وفيديوهات Drive (كل رابط في سطر أو مفصول بفاصلة)</label><textarea id="wMedia" placeholder="مثال:&#10;https://drive.google.com/file/d/FILE_ID/view?usp=sharing&#10;media/conf-1.jpg"></textarea></div>
     <div class="field"><label>وصف قصير</label><input id="wDesc" placeholder="نبذة عن العمل"></div>
@@ -87,7 +87,8 @@ const $=id=>document.getElementById(id);
 const DEFAULT_WORKS=[
   {id:1,title:'تصوير منتجات تجارية',type:'تصوير فوتوغرافي',desc:'إضاءة استوديو وتفاصيل دقيقة للعلامات التجارية',media:[]},
   {id:2,title:'تغطية مؤتمرات وفعاليات',type:'فيديو',desc:'لقطات سريعة ومونتاج احترافي يوثّق الحدث',media:[]},
-  {id:3,title:'ريلز جيم ولياقة بدنية',type:'إعلان تجاري',desc:'إيقاع حركة وألوان قوية لزيادة التفاعل',media:[]}
+  {id:3,title:'ريلز جيم ولياقة بدنية',type:'إعلان تجاري',desc:'إيقاع حركة وألوان قوية لزيادة التفاعل',media:[]},
+  {id:4,title:'لقطات وتجارب متنوعة',type:'أرشيف متنوع',desc:'مقاطع حرة، اختبارات إضاءة، وكواليس من خارج التصنيف الرسمي',media:[]}
 ];
 const load=(k,def=[])=>{const raw=localStorage.getItem('am_'+k);return raw?JSON.parse(raw):def};
 const save=(k,v)=>{localStorage.setItem('am_'+k,JSON.stringify(v));render()};
